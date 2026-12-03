@@ -19,6 +19,12 @@ class TaskProvider extends ChangeNotifier{
 
   int get highPriorityTasks => tasks.where((task)=> task.priority == TaskPriority.high).length;
 
+  double get completionPercentage {
+    if(_tasks.isEmpty) return 0;
+
+    return completedTasks / totalTasks;
+  }
+
 
 
   void toggleTaskStatus(String id){

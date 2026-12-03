@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:taskflow/features/dashboard/widgets/stats_card.dart';
+import 'package:taskflow/features/dashboard/widgets/task_list_item.dart';
+import 'package:taskflow/providers/task_provider.dart';
+
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final taskProvider = context.watch<TaskProvider>();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FB),
+
+      appBar: AppBar(
+        title: const Text(
+          'TaskFlow',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+        
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Welcome back!',
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              ),
+        
+              const SizedBox(height: 5),
+        
+              const Text(
+                'Here is your productivity overview.',
+                style: TextStyle(color: Colors.grey),
+              ),
+        
+              const SizedBox(height: 25),
+        
+              GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 15,
+                mainAxisSpacing: 15,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 1.3,
+        
+                children: [
+                  StatsCard(
+                    title: "Total Tasks",
+                    value: taskProvider.totalTasks,
+                    icon: Icons.task_alt,
+                    color: Colors.blue,
+                  ),
+        
+                  StatsCard(
+                    title: "Completed",
+                    value: taskProvider.completedTasks,
+                    icon: Icons.check_circle_outline,
+                    color: Colors.green,
+                  ),
+        
+                  StatsCard(
+                    title: "Pending",
+                    value: taskProvider.pendingTasks,
+                    icon: Icons.pending_actions,
+                    color: Colors.orange,
+                  ),
+        
+                  StatsCard(
+                    title: "In Progress",
+                    value: taskProvider.inProgressTasks,
+                    icon: Icons.timelapse,
+                    color: Colors.purple,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 25),
+        
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Overall Progress",
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                
+                    const SizedBox(height: 15),
+                    LinearProgressIndicator(
+                      value: taskProvider.completionPercentage,
+                      minHeight: 10,
+                      borderRadius: BorderRadius.circular(10),
+                      backgroundColor: Colors.grey.shade200,
+                      color: Colors.blue,
+                    ),
+                
+                    const SizedBox(height: 10),
+                    Text(
+                      "${(taskProvider.completionPercentage * 100).toStringAsFixed(1)}% Completed",
+                    ),
+                
+                    const SizedBox(height: 30),
+                
+                    const Text(
+                      "My Tasks",
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    ),
+                
+                    const SizedBox(height: 15),
+                
+                    Consumer<TaskProvider>(
+                      builder: (context, taskProvider, child) {
+                        final tasks = taskProvider.tasks;
+                
+                        if (tasks.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: const Text(
+                                "No tasks available. Create your first task!",
+                              ),
+                            ),
+                          );
+                        }
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: tasks.length,
+                          itemBuilder: (context, index){
+                            final task = tasks[index];
+                
+                            return TaskListItem(task: task);
+                          });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
