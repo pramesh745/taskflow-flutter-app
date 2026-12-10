@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import 'package:taskflow/models/task_model.dart';
 import "package:provider/provider.dart";
 import "package:taskflow/providers/task_provider.dart";
+import 'package:taskflow/features/tasks/screens/add_task_screen.dart';
 
 class TaskListItem extends StatelessWidget {
   final Task task;
@@ -54,8 +55,26 @@ class TaskListItem extends StatelessWidget {
             const SizedBox(height: 15),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                Text(
+                  "Due Date: ${task.dueDate.day}/${task.dueDate.month}/ ${task.dueDate.year}"
+                      .toUpperCase(),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddTaskScreen(task: task),
+                      ),
+                    );
+                  },
+                  child: Text("Edit"),
+                ),
+
                 if (task.status == TaskStatus.pending)
                   ElevatedButton(
                     onPressed: () {
@@ -78,7 +97,10 @@ class TaskListItem extends StatelessWidget {
                       debugPrint("Delete button clicked");
                       _showDeleteConfirmation(context);
                     },
-                    child: const Text("Delete",style: TextStyle(color: Colors.red),),
+                    child: const Text(
+                      "Delete",
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ),
               ],
             ),
@@ -90,7 +112,7 @@ class TaskListItem extends StatelessWidget {
 
   void _showDeleteConfirmation(BuildContext context) {
     debugPrint("Opening delete confirmation dialog");
-    
+
     final taskProvider = context.read<TaskProvider>();
 
     showDialog(

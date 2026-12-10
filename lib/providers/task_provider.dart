@@ -114,4 +114,26 @@ class TaskProvider extends ChangeNotifier {
     _tasks.removeWhere((task) => task.id == id);
     notifyListeners();
   }
+
+  void updateTask({
+    required String id,
+    required String title,
+    required String description,
+    required TaskPriority priority,
+    required DateTime dueDate,
+  }) {
+    final index = _tasks.indexWhere((task) => task.id == id);
+
+    if (index == -1) {
+      return;
+    }
+
+    _tasks[index] = _tasks[index].copyWith(
+      title: title,
+      description: description,
+      priority: priority,
+      dueDate: dueDate,
+    );
+    notifyListeners();
+  }
 }

@@ -4,7 +4,8 @@ import 'package:taskflow/models/task_model.dart';
 import 'package:taskflow/providers/task_provider.dart';
 
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key});
+  final Task? task;
+  const AddTaskScreen({super.key, this.task});
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
@@ -20,6 +21,20 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+
+    final existingTask = widget.task;
+
+    if (existingTask != null) {
+      titleController.text = existingTask.title;
+      descriptionController.text = existingTask.description;
+      selectedPriority = existingTask.priority;
+      selectedDueDate = existingTask.dueDate;
+    }
+  }
+
+  @override
   void dispose() {
     titleController.dispose();
     descriptionController.dispose();
@@ -29,12 +44,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create New Task')),
+      appBar: AppBar(
+        title: Text(widget.task == null ? "Create New Task" : "Edit Task"),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
-          child: SingleChildScrollView (
+          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -42,9 +59,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   'Task Title',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-            
+
                 const SizedBox(height: 10),
-            
+
                 TextFormField(
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -58,16 +75,16 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     border: OutlineInputBorder(),
                   ),
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 const Text(
                   "Description",
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-            
+
                 const SizedBox(height: 10),
-            
+
                 TextFormField(
                   controller: descriptionController,
                   maxLines: 4,
@@ -77,14 +94,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 const Text(
                   "Task Priority",
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-            
+
                 const SizedBox(height: 10),
                 DropdownButtonFormField<TaskPriority>(
                   initialValue: selectedPriority,
@@ -92,7 +109,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     border: OutlineInputBorder(),
                     hintText: "Select Priority",
                   ),
-            
+
                   items: TaskPriority.values.map((priority) {
                     return DropdownMenuItem<TaskPriority>(
                       value: priority,
@@ -107,16 +124,16 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     }
                   },
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 const Text(
                   "Due Date",
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-            
+
                 const SizedBox(height: 10),
-            
+
                 OutlinedButton.icon(
                   onPressed: _selectDueDate,
                   icon: const Icon(Icons.calendar_month),
@@ -126,12 +143,15 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         : "${selectedDueDate!.day}/${selectedDueDate!.month}/${selectedDueDate!.year}",
                   ),
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                  ),
                   onPressed: _saveTask,
-                  child: const Text('Save Task'),
+                  child:  Text(widget.task == null ? "Save Task" : "Update Task"),
                 ),
               ],
             ),
@@ -158,6 +178,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   }
 
   void _saveTask() {
+    final taskProvider = context.read<TaskProvider>();
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -168,12 +189,22 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       ).showSnackBar(const SnackBar(content: Text("Please select a due date")));
       return;
     }
-    context.read<TaskProvider>().addTask(
-      title: titleController.text.trim(),
-      description: descriptionController.text.trim(),
-      priority: selectedPriority,
-      dueDate: selectedDueDate!,
-    );
+    if (widget.task == null) {
+      taskProvider.addTask(
+        title: titleController.text.trim(),
+        description: descriptionController.text.trim(),
+        priority: selectedPriority,
+        dueDate: selectedDueDate!,
+      );
+    } else {
+      taskProvider.updateTask(
+        id: widget.task!.id,
+        title: titleController.text.trim(),
+        description: descriptionController.text.trim(),
+        priority: selectedPriority,
+        dueDate: selectedDueDate!,
+      );
+    }
     Navigator.pop(context);
   }
 }
