@@ -4,6 +4,7 @@ import 'package:taskflow/models/task_model.dart';
 import "package:provider/provider.dart";
 import "package:taskflow/providers/task_provider.dart";
 import 'package:taskflow/features/tasks/screens/add_task_screen.dart';
+import 'package:taskflow/features/tasks/screens/task_details_screen.dart';
 
 class TaskListItem extends StatelessWidget {
   final Task task;
@@ -11,100 +12,104 @@ class TaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    task.title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
+    return InkWell(onTap: (){
+      Navigator.push(context, MaterialPageRoute(builder: (context)=> TaskDetailsScreen(task: task)));
+    },
+      child: Card(
+        color: Colors.white,
+        elevation: 0,
+        margin: const EdgeInsets.only(bottom: 12),
+      
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      task.title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
-
-                _buildStatusBadge(task.status),
-              ],
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              task.description,
-              style: const TextStyle(color: Colors.grey, fontSize: 14),
-            ),
-
-            const SizedBox(height: 12),
-            Text(
-              "Priority: ${task.priority.name.toUpperCase()}",
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-            ),
-
-            const SizedBox(height: 15),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Due Date: ${task.dueDate.day}/${task.dueDate.month}/ ${task.dueDate.year}"
-                      .toUpperCase(),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-
-                TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AddTaskScreen(task: task),
-                      ),
-                    );
-                  },
-                  child: Text("Edit"),
-                ),
-
-                if (task.status == TaskStatus.pending)
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<TaskProvider>().startTask(task.id);
-                    },
-                    child: const Text("Start Task"),
+      
+                  _buildStatusBadge(task.status),
+                ],
+              ),
+      
+              const SizedBox(height: 8),
+      
+              Text(
+                task.description,
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+      
+              const SizedBox(height: 12),
+              Text(
+                "Priority: ${task.priority.name.toUpperCase()}",
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+              ),
+      
+              const SizedBox(height: 15),
+      
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Due Date: ${task.dueDate.day}/${task.dueDate.month}/ ${task.dueDate.year}"
+                        .toUpperCase(),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
-
-                if (task.status == TaskStatus.inProgress)
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<TaskProvider>().completeTask(task.id);
-                    },
-                    child: const Text("Complete Task"),
-                  ),
-
-                if (task.status == TaskStatus.completed)
+      
                   TextButton(
                     onPressed: () {
-                      debugPrint("Delete button clicked");
-                      _showDeleteConfirmation(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddTaskScreen(task: task),
+                        ),
+                      );
                     },
-                    child: const Text(
-                      "Delete",
-                      style: TextStyle(color: Colors.red),
-                    ),
+                    child: Text("Edit"),
                   ),
-              ],
-            ),
-          ],
+      
+                  if (task.status == TaskStatus.pending)
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<TaskProvider>().startTask(task.id);
+                      },
+                      child: const Text("Start Task"),
+                    ),
+      
+                  if (task.status == TaskStatus.inProgress)
+                    ElevatedButton(
+                      onPressed: () {
+                        context.read<TaskProvider>().completeTask(task.id);
+                      },
+                      child: const Text("Complete Task"),
+                    ),
+      
+                  if (task.status == TaskStatus.completed)
+                    TextButton(
+                      onPressed: () {
+                        debugPrint("Delete button clicked");
+                        _showDeleteConfirmation(context);
+                      },
+                      child: const Text(
+                        "Delete",
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
