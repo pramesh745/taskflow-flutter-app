@@ -10,6 +10,11 @@ enum TaskPriority{
   high
 }
 
+enum TaskSortOption{
+  priority,
+  dueDateAscending,
+  dueDateDescending
+}
 
 class Task{
   final String id;

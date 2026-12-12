@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:taskflow/models/task_model.dart';
 
 class TaskProvider extends ChangeNotifier {
+
+
+  TaskSortOption _sortOption = TaskSortOption.priority;
+
   String _searchQuery = "";
   TaskStatus? _statusFilter;
 
@@ -63,6 +67,32 @@ class TaskProvider extends ChangeNotifier {
       return matchesSearch && matchesStatus;
     }).toList();
   }
+
+  List<Task> get sortedTasks{
+    final result = filteredTasks;
+
+    switch(_sortOption){
+      case TaskSortOption.priority:
+      result.sort((a,b){
+        return b.priority.index.compareTo(a.priority.index);
+      });
+      break;
+
+      case TaskSortOption.dueDateAscending:
+      result.sort((a,b){
+        return a.dueDate.compareTo(b.dueDate);
+      });
+      break;
+
+      case TaskSortOption.dueDateDescending:
+      result.sort((a,b){
+        return b.dueDate.compareTo(a.dueDate);
+      });
+      break;
+    }
+    return result;
+  }
+
 
   void toggleTaskStatus(String id) {
     final index = _tasks.indexWhere((task) => task.id == id);
@@ -159,6 +189,12 @@ class TaskProvider extends ChangeNotifier {
 
   void updateStatusFilter(TaskStatus? status) {
     _statusFilter = status;
+    notifyListeners();
+  }
+
+
+  void updateSortOption(TaskSortOption option){
+    _sortOption = option;
     notifyListeners();
   }
 }

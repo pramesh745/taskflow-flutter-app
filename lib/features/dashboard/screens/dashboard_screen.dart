@@ -93,6 +93,27 @@ class DashboardScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: "Search Tasks...",
                   prefixIcon: Icon(Icons.search),
+                  suffixIcon: PopupMenuButton<TaskSortOption>(
+                    icon: const Icon(Icons.sort),
+                    tooltip: "Sort tasks",
+                    onSelected: (option) {
+                      context.read<TaskProvider>().updateSortOption(option);
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: TaskSortOption.priority,
+                        child: Text("Priority: Hight to Low"),
+                      ),
+                      const PopupMenuItem(
+                        value: TaskSortOption.dueDateAscending,
+                        child: Text("Due Date: Earliest First"),
+                      ),
+                      const PopupMenuItem(
+                        value: TaskSortOption.dueDateDescending,
+                        child: Text("Due Date: Latest First"),
+                      ),
+                    ],
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -181,7 +202,7 @@ class DashboardScreen extends StatelessWidget {
 
                   const SizedBox(height: 15),
 
-                  if (taskProvider.filteredTasks.isEmpty)
+                  if (taskProvider.sortedTasks.isEmpty)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
@@ -192,9 +213,9 @@ class DashboardScreen extends StatelessWidget {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: taskProvider.filteredTasks.length,
+                      itemCount: taskProvider.sortedTasks.length,
                       itemBuilder: (context, index) {
-                        final task = taskProvider.filteredTasks[index];
+                        final task = taskProvider.sortedTasks[index];
 
                         return TaskListItem(task: task);
                       },
