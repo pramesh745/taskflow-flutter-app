@@ -4,6 +4,7 @@ import 'package:taskflow/features/dashboard/widgets/stats_card.dart';
 import 'package:taskflow/features/dashboard/widgets/task_list_item.dart';
 import 'package:taskflow/features/tasks/screens/add_task_screen.dart';
 import 'package:taskflow/providers/task_provider.dart';
+import 'package:taskflow/models/task_model.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -83,7 +84,54 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 15),
+
+              TextField(
+                onChanged: (value) {
+                  context.read<TaskProvider>().updateSearchQuery(value);
+                },
+                decoration: InputDecoration(
+                  hintText: "Search Tasks...",
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              DropdownButtonFormField<TaskStatus?>(
+                initialValue: null,
+                decoration: InputDecoration(
+                  labelText: "Filter by Status",
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                items: [
+                  const DropdownMenuItem<TaskStatus?>(
+                    value: null,
+                    child: Text("All Tasks"),
+                  ),
+                  ...TaskStatus.values.map((status) {
+                    return DropdownMenuItem(
+                      value: status,
+                      child: Text(
+                        status == TaskStatus.inProgress
+                            ? "In Progress"
+                            : status.name[0].toUpperCase() +
+                                  status.name.substring(1),
+                      ),
+                    );
+                  }),
+                ],
+                onChanged: (status) {
+                  context.read<TaskProvider>().updateStatusFilter(status);
+                },
+              ),
+
+              const SizedBox(height: 30),
 
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +172,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 25),
 
                   const Text(
                     "My Tasks",
@@ -133,22 +181,20 @@ class DashboardScreen extends StatelessWidget {
 
                   const SizedBox(height: 15),
 
-                  if (taskProvider.tasks.isEmpty)
+                  if (taskProvider.filteredTasks.isEmpty)
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
-                        child: Text(
-                          "No tasks available. Create your first task!",
-                        ),
+                        child: Text("No matching tasks found"),
                       ),
                     )
                   else
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: taskProvider.tasks.length,
+                      itemCount: taskProvider.filteredTasks.length,
                       itemBuilder: (context, index) {
-                        final task = taskProvider.tasks[index];
+                        final task = taskProvider.filteredTasks[index];
 
                         return TaskListItem(task: task);
                       },

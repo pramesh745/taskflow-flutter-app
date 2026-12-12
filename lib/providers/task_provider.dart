@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:taskflow/models/task_model.dart';
 
 class TaskProvider extends ChangeNotifier {
+  String _searchQuery = "";
+  TaskStatus? _statusFilter;
+
   final List<Task> _tasks = [
     Task(
       id: "1",
@@ -47,6 +50,18 @@ class TaskProvider extends ChangeNotifier {
     if (_tasks.isEmpty) return 0;
 
     return completedTasks / totalTasks;
+  }
+
+  List<Task> get filteredTasks {
+    return _tasks.where((task) {
+      final matchesSearch =
+          task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          task.description.toLowerCase().contains(_searchQuery.toLowerCase());
+
+      final matchesStatus =
+          _statusFilter == null || task.status == _statusFilter;
+      return matchesSearch && matchesStatus;
+    }).toList();
   }
 
   void toggleTaskStatus(String id) {
@@ -134,6 +149,16 @@ class TaskProvider extends ChangeNotifier {
       priority: priority,
       dueDate: dueDate,
     );
+    notifyListeners();
+  }
+
+  void updateSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void updateStatusFilter(TaskStatus? status) {
+    _statusFilter = status;
     notifyListeners();
   }
 }

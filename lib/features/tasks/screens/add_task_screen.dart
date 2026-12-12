@@ -151,7 +151,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     minimumSize: const Size(double.infinity, 48),
                   ),
                   onPressed: _saveTask,
-                  child:  Text(widget.task == null ? "Save Task" : "Update Task"),
+                  child: Text(
+                    widget.task == null ? "Save Task" : "Update Task",
+                  ),
                 ),
               ],
             ),
