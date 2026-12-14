@@ -12,14 +12,20 @@ class TaskListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(onTap: (){
-      Navigator.push(context, MaterialPageRoute(builder: (context)=> TaskDetailsScreen(task: task)));
-    },
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TaskDetailsScreen(task: task),
+          ),
+        );
+      },
       child: Card(
         color: Colors.white,
-        elevation: 0,
+        elevation: 2,
+        shadowColor: Colors.black.withValues(alpha: 0.05),
         margin: const EdgeInsets.only(bottom: 12),
-      
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -38,73 +44,120 @@ class TaskListItem extends StatelessWidget {
                       ),
                     ),
                   ),
-      
+
                   _buildStatusBadge(task.status),
                 ],
               ),
-      
+
               const SizedBox(height: 8),
-      
+
               Text(
                 task.description,
                 style: const TextStyle(color: Colors.grey, fontSize: 14),
               ),
-      
+
               const SizedBox(height: 12),
-              Text(
-                "Priority: ${task.priority.name.toUpperCase()}",
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-              ),
-      
+              _buildPriorityBadge(task.priority),
+
               const SizedBox(height: 15),
-      
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    "Due Date: ${task.dueDate.day}/${task.dueDate.month}/ ${task.dueDate.year}"
-                        .toUpperCase(),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                  ),
-      
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddTaskScreen(task: task),
+                  Flexible(
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 15,
+                          color: Colors.grey,
                         ),
-                      );
-                    },
-                    child: Text("Edit"),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            "Due Date: ${task.dueDate.day}/${task.dueDate.month}/ ${task.dueDate.year}"
+                                .toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-      
+
                   if (task.status == TaskStatus.pending)
                     ElevatedButton(
+                      style: ButtonStyle(
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        backgroundColor: WidgetStateProperty.all(
+                          Colors.blueAccent,
+                        ),
+                        foregroundColor: WidgetStatePropertyAll(Colors.white),
+                        padding: WidgetStatePropertyAll(
+                          const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
                       onPressed: () {
                         context.read<TaskProvider>().startTask(task.id);
                       },
                       child: const Text("Start Task"),
                     ),
-      
+
                   if (task.status == TaskStatus.inProgress)
                     ElevatedButton(
+                      style: ButtonStyle(
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        backgroundColor: WidgetStateProperty.all(Colors.green),
+                        foregroundColor: WidgetStatePropertyAll(Colors.white),
+                        padding: WidgetStatePropertyAll(
+                          const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                      ),
                       onPressed: () {
                         context.read<TaskProvider>().completeTask(task.id);
                       },
                       child: const Text("Complete Task"),
                     ),
-      
+
                   if (task.status == TaskStatus.completed)
-                    TextButton(
+                    OutlinedButton(
+                      style: ButtonStyle(
+                        padding: WidgetStatePropertyAll(
+                          const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        foregroundColor: WidgetStatePropertyAll(Colors.red),
+                        side: WidgetStatePropertyAll(BorderSide(color: Colors.red)),
+                      ),
                       onPressed: () {
                         debugPrint("Delete button clicked");
                         _showDeleteConfirmation(context);
                       },
-                      child: const Text(
-                        "Delete",
-                        style: TextStyle(color: Colors.red),
-                      ),
+                      child: const Text("Delete"),
                     ),
                 ],
               ),
@@ -179,6 +232,44 @@ class TaskListItem extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
+    );
+  }
+
+  Widget _buildPriorityBadge(TaskPriority priority) {
+    Color color;
+
+    switch (priority) {
+      case TaskPriority.high:
+        color = Colors.red;
+        break;
+
+      case TaskPriority.medium:
+        color = Colors.orange;
+        break;
+
+      case TaskPriority.low:
+        color = Colors.green;
+        break;
+    }
+    return Row(
+      children: [
+        Text("Priority:", style: TextStyle(fontSize: 12)),
+        Container(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Text(
+            priority.name.toUpperCase(),
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

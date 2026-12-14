@@ -37,11 +37,11 @@ class DashboardScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
 
-              const SizedBox(height: 5),
+              const SizedBox(height: 6),
 
               const Text(
-                'Here is your productivity overview.',
-                style: TextStyle(color: Colors.grey),
+                "Here's what's happening with your tasks today.",
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
 
               const SizedBox(height: 25),
@@ -86,70 +86,90 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 15),
 
-              TextField(
-                onChanged: (value) {
-                  context.read<TaskProvider>().updateSearchQuery(value);
-                },
-                decoration: InputDecoration(
-                  hintText: "Search Tasks...",
-                  prefixIcon: Icon(Icons.search),
-                  suffixIcon: PopupMenuButton<TaskSortOption>(
-                    icon: const Icon(Icons.sort),
-                    tooltip: "Sort tasks",
-                    onSelected: (option) {
-                      context.read<TaskProvider>().updateSortOption(option);
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: TaskSortOption.priority,
-                        child: Text("Priority: Hight to Low"),
-                      ),
-                      const PopupMenuItem(
-                        value: TaskSortOption.dueDateAscending,
-                        child: Text("Due Date: Earliest First"),
-                      ),
-                      const PopupMenuItem(
-                        value: TaskSortOption.dueDateDescending,
-                        child: Text("Due Date: Latest First"),
-                      ),
-                    ],
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ),
-
-              const SizedBox(height: 30),
-
-              DropdownButtonFormField<TaskStatus?>(
-                initialValue: null,
-                decoration: InputDecoration(
-                  labelText: "Filter by Status",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                items: [
-                  const DropdownMenuItem<TaskStatus?>(
-                    value: null,
-                    child: Text("All Tasks"),
-                  ),
-                  ...TaskStatus.values.map((status) {
-                    return DropdownMenuItem(
-                      value: status,
-                      child: Text(
-                        status == TaskStatus.inProgress
-                            ? "In Progress"
-                            : status.name[0].toUpperCase() +
-                                  status.name.substring(1),
+                child: Column(
+                  children: [
+                    TextField(
+                      onChanged: (value) {
+                        context.read<TaskProvider>().updateSearchQuery(value);
+                      },
+                      decoration: InputDecoration(
+                        hintText: "Search Tasks...",
+                        prefixIcon: Icon(Icons.search),
+                        suffixIcon: PopupMenuButton<TaskSortOption>(
+                          icon: const Icon(Icons.sort),
+                          tooltip: "Sort tasks",
+                          onSelected: (option) {
+                            context.read<TaskProvider>().updateSortOption(
+                              option,
+                            );
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: TaskSortOption.priority,
+                              child: Text("Priority: High to Low"),
+                            ),
+                            const PopupMenuItem(
+                              value: TaskSortOption.dueDateAscending,
+                              child: Text("Due Date: Earliest First"),
+                            ),
+                            const PopupMenuItem(
+                              value: TaskSortOption.dueDateDescending,
+                              child: Text("Due Date: Latest First"),
+                            ),
+                          ],
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    );
-                  }),
-                ],
-                onChanged: (status) {
-                  context.read<TaskProvider>().updateStatusFilter(status);
-                },
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    DropdownButtonFormField<TaskStatus?>(
+                      initialValue: null,
+                      decoration: InputDecoration(
+                        labelText: "Filter by Status",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      items: [
+                        const DropdownMenuItem<TaskStatus?>(
+                          value: null,
+                          child: Text("All Tasks"),
+                        ),
+                        ...TaskStatus.values.map((status) {
+                          return DropdownMenuItem(
+                            value: status,
+                            child: Text(
+                              status == TaskStatus.inProgress
+                                  ? "In Progress"
+                                  : status.name[0].toUpperCase() +
+                                        status.name.substring(1),
+                            ),
+                          );
+                        }),
+                      ],
+                      onChanged: (status) {
+                        context.read<TaskProvider>().updateStatusFilter(status);
+                      },
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 30),
@@ -166,12 +186,33 @@ class DashboardScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Overall Progress",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              "Overall Progress",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.green,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                "${(taskProvider.completionPercentage * 100).toStringAsFixed(1)}% Completed",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
 
                         const SizedBox(height: 15),
@@ -186,8 +227,26 @@ class DashboardScreen extends StatelessWidget {
 
                         const SizedBox(height: 10),
 
-                        Text(
-                          "${(taskProvider.completionPercentage * 100).toStringAsFixed(1)}% Completed",
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "${taskProvider.completedTasks} of ${taskProvider.totalTasks} tasks completed",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                            ),
+
+                            Text(
+                              "Keep it up!",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -195,18 +254,53 @@ class DashboardScreen extends StatelessWidget {
 
                   const SizedBox(height: 25),
 
-                  const Text(
-                    "My Tasks",
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "My Tasks",
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          "${taskProvider.sortedTasks.length} Tasks",
+                          style: TextStyle(
+                            color: Colors.blueAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 15),
 
                   if (taskProvider.sortedTasks.isEmpty)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text("No matching tasks found"),
+                    SizedBox(
+                      height: 250,
+                      width: double.infinity,
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 55,
+                            color: Colors.grey,
+                          ),
+                          SizedBox(height: 12),
+                          Text("No matching tasks found"),
+                          Text("Try changing your search or filter"),
+                        ],
                       ),
                     )
                   else
