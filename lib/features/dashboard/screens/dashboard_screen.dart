@@ -314,6 +314,7 @@ class DashboardScreen extends StatelessWidget {
                         return TaskListItem(task: task);
                       },
                     ),
+                  const SizedBox(height: 25),
                 ],
               ),
             ],

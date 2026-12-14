@@ -151,7 +151,9 @@ class TaskListItem extends StatelessWidget {
                           ),
                         ),
                         foregroundColor: WidgetStatePropertyAll(Colors.red),
-                        side: WidgetStatePropertyAll(BorderSide(color: Colors.red)),
+                        side: WidgetStatePropertyAll(
+                          BorderSide(color: Colors.red),
+                        ),
                       ),
                       onPressed: () {
                         debugPrint("Delete button clicked");
