@@ -1,40 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:taskflow/models/task_model.dart';
+import 'package:taskflow/services/firestore_service.dart';
 
 class TaskProvider extends ChangeNotifier {
-
+  final FirestoreService _fireStoreService = FirestoreService();
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
 
   TaskSortOption _sortOption = TaskSortOption.priority;
 
   String _searchQuery = "";
   TaskStatus? _statusFilter;
 
-  final List<Task> _tasks = [
-    Task(
-      id: "1",
-      title: "Complete Flutter UI",
-      description: "Build the TaskFlow dashboard",
-      status: TaskStatus.pending,
-      priority: TaskPriority.high,
-      dueDate: DateTime.now(),
-    ),
-    Task(
-      id: "2",
-      title: "Learn Provider",
-      description: "Understand ChangeNotifier",
-      status: TaskStatus.inProgress,
-      priority: TaskPriority.medium,
-      dueDate: DateTime.now(),
-    ),
-    Task(
-      id: "3",
-      title: "Create GitHub repository",
-      description: "Upload the project source code",
-      status: TaskStatus.completed,
-      priority: TaskPriority.low,
-      dueDate: DateTime.now(),
-    ),
-  ];
+  final List<Task> _tasks = [];
 
   List<Task> get tasks => List.unmodifiable(_tasks);
   int get totalTasks => _tasks.length;
@@ -68,31 +46,30 @@ class TaskProvider extends ChangeNotifier {
     }).toList();
   }
 
-  List<Task> get sortedTasks{
+  List<Task> get sortedTasks {
     final result = filteredTasks;
 
-    switch(_sortOption){
+    switch (_sortOption) {
       case TaskSortOption.priority:
-      result.sort((a,b){
-        return b.priority.index.compareTo(a.priority.index);
-      });
-      break;
+        result.sort((a, b) {
+          return b.priority.index.compareTo(a.priority.index);
+        });
+        break;
 
       case TaskSortOption.dueDateAscending:
-      result.sort((a,b){
-        return a.dueDate.compareTo(b.dueDate);
-      });
-      break;
+        result.sort((a, b) {
+          return a.dueDate.compareTo(b.dueDate);
+        });
+        break;
 
       case TaskSortOption.dueDateDescending:
-      result.sort((a,b){
-        return b.dueDate.compareTo(a.dueDate);
-      });
-      break;
+        result.sort((a, b) {
+          return b.dueDate.compareTo(a.dueDate);
+        });
+        break;
     }
     return result;
   }
-
 
   void toggleTaskStatus(String id) {
     final index = _tasks.indexWhere((task) => task.id == id);
@@ -136,12 +113,12 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addTask({
+  Future<void> addTask({
     required String title,
     required String description,
     required TaskPriority priority,
     required DateTime dueDate,
-  }) {
+  }) async{
     final newTask = Task(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
@@ -151,6 +128,7 @@ class TaskProvider extends ChangeNotifier {
       dueDate: dueDate,
     );
 
+    await _fireStoreService.addTask(newTask);
     _tasks.add(newTask);
     notifyListeners();
   }
@@ -192,9 +170,25 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-  void updateSortOption(TaskSortOption option){
+  void updateSortOption(TaskSortOption option) {
     _sortOption = option;
     notifyListeners();
+  }
+
+  Future<void> loadTasks() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      final loadedTasks = await _fireStoreService.getTasks();
+
+      _tasks.clear();
+      _tasks.addAll(loadedTasks);
+    } catch (e) {
+      debugPrint("Error loading tasks: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

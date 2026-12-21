@@ -12,6 +12,8 @@ class AddTaskScreen extends StatefulWidget {
 }
 
 class _AddTaskScreenState extends State<AddTaskScreen> {
+  bool _isSaving = false;
+
   DateTime? selectedDueDate;
   TaskPriority selectedPriority = TaskPriority.medium;
 
@@ -150,9 +152,13 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                   ),
-                  onPressed: _saveTask,
+                  onPressed: _isSaving ? null : _saveTask,
                   child: Text(
-                    widget.task == null ? "Save Task" : "Update Task",
+                    _isSaving
+                        ? "Saving..."
+                        : widget.task == null
+                        ? "Save Task"
+                        : "Update Task",
                   ),
                 ),
               ],
@@ -179,8 +185,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     }
   }
 
-  void _saveTask() {
-    final taskProvider = context.read<TaskProvider>();
+  Future<void> _saveTask() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -191,22 +196,46 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       ).showSnackBar(const SnackBar(content: Text("Please select a due date")));
       return;
     }
-    if (widget.task == null) {
-      taskProvider.addTask(
-        title: titleController.text.trim(),
-        description: descriptionController.text.trim(),
-        priority: selectedPriority,
-        dueDate: selectedDueDate!,
+
+    if (_isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final taskProvider = context.read<TaskProvider>();
+
+      if (widget.task == null) {
+        await taskProvider.addTask(
+          title: titleController.text.trim(),
+          description: descriptionController.text.trim(),
+          priority: selectedPriority,
+          dueDate: selectedDueDate!,
+        );
+      } else {
+        taskProvider.updateTask(
+          id: widget.task!.id,
+          title: titleController.text.trim(),
+          description: descriptionController.text.trim(),
+          priority: selectedPriority,
+          dueDate: selectedDueDate!,
+        );
+      }
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Unable to save task. Please try again")),
       );
-    } else {
-      taskProvider.updateTask(
-        id: widget.task!.id,
-        title: titleController.text.trim(),
-        description: descriptionController.text.trim(),
-        priority: selectedPriority,
-        dueDate: selectedDueDate!,
-      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
-    Navigator.pop(context);
   }
 }

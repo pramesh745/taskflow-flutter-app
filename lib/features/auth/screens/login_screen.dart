@@ -40,9 +40,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   "Welcome to TaskFlow",
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
-          
+
                 const SizedBox(height: 30),
-          
+
                 TextFormField(
                   controller: _emailController,
                   decoration: const InputDecoration(
@@ -61,9 +61,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-          
+
                 const SizedBox(height: 20),
-          
+
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -95,9 +95,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-          
+
                 const SizedBox(height: 25),
-          
+
                 Consumer<AuthProvider>(
                   builder: (context, authProvider, child) {
                     if (authProvider.errorMessage == null) {
@@ -126,10 +126,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                       _emailController.text.trim(),
                                       _passwordController.text.trim(),
                                     );
-                                  } catch (e) {}
+                                  } catch (e) {
+                                    // Error message is already handled by AuthProvider.
+                                  }
                                 }
                               },
-          
+
                         child: authProvider.isLoading
                             ? const CircularProgressIndicator()
                             : const Text("Login"),
@@ -137,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     );
                   },
                 ),
-          
+
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

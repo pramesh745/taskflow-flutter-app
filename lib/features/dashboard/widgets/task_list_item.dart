@@ -1,9 +1,7 @@
-import "package:flutter/widgets.dart";
 import "package:material_ui/material_ui.dart";
 import 'package:taskflow/models/task_model.dart';
 import "package:provider/provider.dart";
 import "package:taskflow/providers/task_provider.dart";
-import 'package:taskflow/features/tasks/screens/add_task_screen.dart';
 import 'package:taskflow/features/tasks/screens/task_details_screen.dart';
 
 class TaskListItem extends StatelessWidget {
