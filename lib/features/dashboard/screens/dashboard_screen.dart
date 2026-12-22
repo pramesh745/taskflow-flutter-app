@@ -62,7 +62,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
 
       body: taskProvider.isLoading
-          ? Center(child: const CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
+          : taskProvider.errorMessage != null
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(taskProvider.errorMessage!),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<TaskProvider>().loadTasks();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            )
           : SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(20),

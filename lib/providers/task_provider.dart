@@ -7,6 +7,9 @@ class TaskProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage; 
+
   TaskSortOption _sortOption = TaskSortOption.priority;
 
   String _searchQuery = "";
@@ -87,20 +90,27 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void startTask(String id) {
+  Future<void> startTask(String id) async {
     final index = _tasks.indexWhere((task) => task.id == id);
 
-    if (index == -1) return;
+    if (index == -1) {
+      return;
+    }
 
     final task = _tasks[index];
 
     if (task.status != TaskStatus.pending) return;
 
-    _tasks[index] = task.copyWith(status: TaskStatus.inProgress);
+    final updatedTask = task.copyWith(status: TaskStatus.inProgress);
+
+    await _fireStoreService.updateTask(updatedTask);
+
+    _tasks[index] = updatedTask;
+
     notifyListeners();
   }
 
-  void completeTask(String id) {
+  Future<void> completeTask(String id) async {
     final index = _tasks.indexWhere((task) => task.id == id);
 
     if (index == -1) return;
@@ -109,7 +119,12 @@ class TaskProvider extends ChangeNotifier {
 
     if (task.status != TaskStatus.inProgress) return;
 
-    _tasks[index] = task.copyWith(status: TaskStatus.completed);
+    final updatedTask = task.copyWith(status: TaskStatus.completed);
+
+    await _fireStoreService.updateTask(updatedTask);
+
+    _tasks[index] = updatedTask;
+
     notifyListeners();
   }
 
@@ -118,7 +133,7 @@ class TaskProvider extends ChangeNotifier {
     required String description,
     required TaskPriority priority,
     required DateTime dueDate,
-  }) async{
+  }) async {
     final newTask = Task(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
@@ -133,30 +148,37 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void deleteTask(String id) {
+  Future<void> deleteTask(String id) async {
+    await _fireStoreService.deleteTask(id);
+
     _tasks.removeWhere((task) => task.id == id);
     notifyListeners();
   }
 
-  void updateTask({
+  Future<void> updateTask({
     required String id,
     required String title,
     required String description,
     required TaskPriority priority,
     required DateTime dueDate,
-  }) {
+  }) async {
     final index = _tasks.indexWhere((task) => task.id == id);
 
     if (index == -1) {
       return;
     }
 
-    _tasks[index] = _tasks[index].copyWith(
+    final updatedTask = _tasks[index].copyWith(
       title: title,
       description: description,
       priority: priority,
       dueDate: dueDate,
     );
+
+    await _fireStoreService.updateTask(updatedTask);
+
+    _tasks[index] = updatedTask;
+
     notifyListeners();
   }
 
@@ -178,6 +200,7 @@ class TaskProvider extends ChangeNotifier {
   Future<void> loadTasks() async {
     try {
       _isLoading = true;
+      _errorMessage = null;
       notifyListeners();
 
       final loadedTasks = await _fireStoreService.getTasks();
@@ -185,6 +208,7 @@ class TaskProvider extends ChangeNotifier {
       _tasks.clear();
       _tasks.addAll(loadedTasks);
     } catch (e) {
+      _errorMessage = "Unable to load task. Please try again.";
       debugPrint("Error loading tasks: $e");
     } finally {
       _isLoading = false;

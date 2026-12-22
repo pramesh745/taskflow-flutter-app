@@ -214,7 +214,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
           dueDate: selectedDueDate!,
         );
       } else {
-        taskProvider.updateTask(
+        await taskProvider.updateTask(
           id: widget.task!.id,
           title: titleController.text.trim(),
           description: descriptionController.text.trim(),

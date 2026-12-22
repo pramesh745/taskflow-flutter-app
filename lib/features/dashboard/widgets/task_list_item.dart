@@ -105,8 +105,19 @@ class TaskListItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                      onPressed: () {
-                        context.read<TaskProvider>().startTask(task.id);
+                      onPressed: () async {
+                        try {
+                          await context.read<TaskProvider>().startTask(task.id);
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                "Unable to start task. Please try again.",
+                              ),
+                            ),
+                          );
+                        }
                       },
                       child: const Text("Start Task"),
                     ),
@@ -128,8 +139,21 @@ class TaskListItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                      onPressed: () {
-                        context.read<TaskProvider>().completeTask(task.id);
+                      onPressed: () async {
+                        try {
+                          await context.read<TaskProvider>().completeTask(
+                            task.id,
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                "Unable to complete task. Please try again.",
+                              ),
+                            ),
+                          );
+                        }
                       },
                       child: const Text("Complete Task"),
                     ),
@@ -188,9 +212,21 @@ class TaskListItem extends StatelessWidget {
             ),
 
             TextButton(
-              onPressed: () {
-                taskProvider.deleteTask(task.id);
-                Navigator.pop(dialogContext);
+              onPressed: () async {
+                try {
+                  await taskProvider.deleteTask(task.id);
+
+                  if (!dialogContext.mounted) return;
+                  Navigator.pop(dialogContext);
+                } catch (e) {
+                  if (!dialogContext.mounted) return;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Unable to delete task. Please try again."),
+                    ),
+                  );
+                }
               },
               child: const Text("Delete", style: TextStyle(color: Colors.red)),
             ),

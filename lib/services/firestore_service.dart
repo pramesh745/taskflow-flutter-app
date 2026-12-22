@@ -38,4 +38,34 @@ class FirestoreService {
       return Task.fromMap(doc.id, doc.data());
     }).toList();
   }
+
+  Future<void> updateTask(Task task) async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception("User must be logged in to update a task");
+    }
+
+    await _fireStore
+        .collection("users")
+        .doc(user.uid)
+        .collection("tasks")
+        .doc(task.id)
+        .update(task.toMap());
+  }
+
+  Future<void> deleteTask(String taskId) async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception("User must be logged in to delete a task");
+    }
+
+    await _fireStore
+        .collection("users")
+        .doc(user.uid)
+        .collection("tasks")
+        .doc(taskId)
+        .delete();
+  }
 }
