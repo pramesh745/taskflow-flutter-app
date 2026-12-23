@@ -39,6 +39,25 @@ class FirestoreService {
     }).toList();
   }
 
+  Stream<List<Task>> getTasksStream() {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception("User must be logged in to get tasks.");
+    }
+
+    return _fireStore
+        .collection("users")
+        .doc(user.uid)
+        .collection("tasks")
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) {
+            return Task.fromMap(doc.id, doc.data());
+          }).toList();
+        });
+  }
+
   Future<void> updateTask(Task task) async {
     final user = _auth.currentUser;
 
