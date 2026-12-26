@@ -15,14 +15,22 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  late TaskProvider _taskProvider;
+
   @override
   void initState() {
     super.initState();
 
-    final taskProvider = context.read<TaskProvider>();
+    _taskProvider = context.read<TaskProvider>();
     Future.microtask(() {
-      taskProvider.loadTasks();
+      _taskProvider.listenToTasks();
     });
+  }
+
+  @override
+  void dispose(){
+    _taskProvider.stopListeningToTasks();
+    super.dispose();
   }
 
   @override
@@ -72,7 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: () {
-                      context.read<TaskProvider>().loadTasks();
+                      context.read<TaskProvider>().listenToTasks();
                     },
                     child: const Text('Retry'),
                   ),

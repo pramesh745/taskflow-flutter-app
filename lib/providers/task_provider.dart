@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:taskflow/models/task_model.dart';
 import 'package:taskflow/services/firestore_service.dart';
 
 class TaskProvider extends ChangeNotifier {
   final FirestoreService _fireStoreService = FirestoreService();
+  StreamSubscription<List<Task>>? _tasksSubscription;
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   String? _errorMessage;
-  String? get errorMessage => _errorMessage; 
+  String? get errorMessage => _errorMessage;
 
   TaskSortOption _sortOption = TaskSortOption.priority;
 
@@ -144,8 +148,6 @@ class TaskProvider extends ChangeNotifier {
     );
 
     await _fireStoreService.addTask(newTask);
-    _tasks.add(newTask);
-    notifyListeners();
   }
 
   Future<void> deleteTask(String id) async {
@@ -197,6 +199,30 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void listenToTasks() {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    _tasksSubscription?.cancel();
+
+    _tasksSubscription = _fireStoreService.getTasksStream().listen(
+      (loadedTasks) {
+        _tasks.clear();
+        _tasks.addAll(loadedTasks);
+        _isLoading = false;
+        _errorMessage = null;
+        notifyListeners();
+      },
+      onError: (error) {
+        _isLoading = false;
+        _errorMessage = "Unable to listen to tasks. Please try again.";
+        debugPrint("Error listening to tasks: $error");
+        notifyListeners();
+      },
+    );
+  }
+
   Future<void> loadTasks() async {
     try {
       _isLoading = true;
@@ -215,4 +241,16 @@ class TaskProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void stopListeningToTasks(){
+    _tasksSubscription?.cancel();
+    _tasksSubscription = null;
+  }
+
+  @override
+  void dispose() {
+    _tasksSubscription?.cancel();
+    super.dispose();
+  }
+
 }
