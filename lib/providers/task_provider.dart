@@ -78,22 +78,6 @@ class TaskProvider extends ChangeNotifier {
     return result;
   }
 
-  void toggleTaskStatus(String id) {
-    final index = _tasks.indexWhere((task) => task.id == id);
-
-    if (index == -1) return;
-
-    final task = _tasks[index];
-
-    final newStatus = task.status == TaskStatus.completed
-        ? TaskStatus.pending
-        : TaskStatus.completed;
-
-    _tasks[index] = task.copyWith(status: newStatus);
-
-    notifyListeners();
-  }
-
   Future<void> startTask(String id) async {
     final index = _tasks.indexWhere((task) => task.id == id);
 
@@ -108,10 +92,6 @@ class TaskProvider extends ChangeNotifier {
     final updatedTask = task.copyWith(status: TaskStatus.inProgress);
 
     await _fireStoreService.updateTask(updatedTask);
-
-    _tasks[index] = updatedTask;
-
-    notifyListeners();
   }
 
   Future<void> completeTask(String id) async {
@@ -126,10 +106,6 @@ class TaskProvider extends ChangeNotifier {
     final updatedTask = task.copyWith(status: TaskStatus.completed);
 
     await _fireStoreService.updateTask(updatedTask);
-
-    _tasks[index] = updatedTask;
-
-    notifyListeners();
   }
 
   Future<void> addTask({
@@ -152,9 +128,6 @@ class TaskProvider extends ChangeNotifier {
 
   Future<void> deleteTask(String id) async {
     await _fireStoreService.deleteTask(id);
-
-    _tasks.removeWhere((task) => task.id == id);
-    notifyListeners();
   }
 
   Future<void> updateTask({
@@ -178,10 +151,6 @@ class TaskProvider extends ChangeNotifier {
     );
 
     await _fireStoreService.updateTask(updatedTask);
-
-    _tasks[index] = updatedTask;
-
-    notifyListeners();
   }
 
   void updateSearchQuery(String query) {
